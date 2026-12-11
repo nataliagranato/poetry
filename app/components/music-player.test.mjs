@@ -21,6 +21,8 @@ test('disables autoplay and exposes a 0-100 volume control', () => {
   assert.doesNotMatch(source, /pointerdown|keydown/)
   assert.match(source, /getVolume|setVolume/)
   assert.match(source, /music-player-volume/)
+  assert.match(source, /Silenciar/)
+  assert.match(source, /Ativar som/)
   assert.doesNotMatch(source, /value\s*\*\s*100/)
   assert.doesNotMatch(source, /nextVolume\s*=.*\/\s*100/)
 })
