@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { MusicPlayer } from './music-player'
 
 export function Footer() {
@@ -9,31 +8,31 @@ export function Footer() {
         <p className="text-center text-sm leading-loose text-muted-foreground">
           © {new Date().getFullYear()} Natália Granato
         </p>
-        <div className="flex flex-wrap justify-center gap-4">
-          <Link
+        <div className="flex flex-wrap justify-center gap-1">
+          <a
             href="https://www.instagram.com/granatowp"
             target="_blank"
-            rel="noreferrer"
-            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm text-muted-foreground underline-offset-4 hover:underline"
           >
             Instagram
-          </Link>
-          <Link
+          </a>
+          <a
             href="https://x.com/granatowp"
             target="_blank"
-            rel="noreferrer"
-            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm text-muted-foreground underline-offset-4 hover:underline"
           >
             X
-          </Link>
-          <Link
+          </a>
+          <a
             href="https://open.spotify.com/show/0X3f62yvAszkVq2afMfSKx?si=683cf5a1d08b4332"
             target="_blank"
-            rel="noreferrer"
-            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm text-muted-foreground underline-offset-4 hover:underline"
           >
             Politicamente Preto
-          </Link>
+          </a>
         </div>
       </div>
     </footer>

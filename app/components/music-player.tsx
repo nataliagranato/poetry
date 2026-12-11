@@ -1,7 +1,7 @@
 'use client'
 
 import Script from 'next/script'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 const albums = [
   {
@@ -49,7 +49,21 @@ function formatTime(milliseconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
-function Icon({ name }: { name: 'play' | 'pause' | 'previous' | 'next' }) {
+function clampVolume(value: number) {
+  if (!Number.isFinite(value)) return 80
+  return Math.max(0, Math.min(100, Math.round(value)))
+}
+
+type IconName =
+  | 'play'
+  | 'pause'
+  | 'previous'
+  | 'next'
+  | 'volume-muted'
+  | 'volume-low'
+  | 'volume-high'
+
+function Icon({ name }: { name: IconName }) {
   if (name === 'play') {
     return <path d="m9 7 8 5-8 5V7Z" fill="currentColor" stroke="none" />
   }
@@ -59,11 +73,21 @@ function Icon({ name }: { name: 'play' | 'pause' | 'previous' | 'next' }) {
   if (name === 'previous') {
     return <path d="M7 6v12M17 7l-7 5 7 5V7Z" />
   }
-  return <path d="M17 6v12M7 7l7 5-7 5V7Z" />
+  if (name === 'next') {
+    return <path d="M17 6v12M7 7l7 5-7 5V7Z" />
+  }
+  if (name === 'volume-muted') {
+    return <path d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 6M21 9l-5 6" />
+  }
+  if (name === 'volume-low') {
+    return <path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 9.5a4 4 0 0 1 0 5" />
+  }
+  return <path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10" />
 }
 
 export function MusicPlayer() {
   const widgetRef = useRef<Widget | null>(null)
+  const lastVolumeRef = useRef(80)
   const [scriptReady, setScriptReady] = useState(false)
   const [ready, setReady] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -82,33 +106,13 @@ export function MusicPlayer() {
     })
     widget.getDuration(setDuration)
     widget.getPosition(setPosition)
-    widget.getVolume((value) => setVolume(Math.round(value * 100)))
+    widget.getVolume((value) => {
+      const nextVolume = clampVolume(value)
+      if (nextVolume > 0) lastVolumeRef.current = nextVolume
+      setVolume(nextVolume)
+    })
     widget.isPaused((paused) => setPlaying(!paused))
   }, [])
-
-  const resumePlayback = useCallback(() => {
-    const widget = widgetRef.current
-    if (!widget || !ready) return
-    widget.isPaused((paused) => {
-      if (paused) widget.play()
-    })
-  }, [ready])
-
-  useEffect(() => {
-    if (!ready) return
-
-    const handleInteraction = () => {
-      resumePlayback()
-    }
-
-    window.addEventListener('pointerdown', handleInteraction, { once: true })
-    window.addEventListener('keydown', handleInteraction, { once: true })
-
-    return () => {
-      window.removeEventListener('pointerdown', handleInteraction)
-      window.removeEventListener('keydown', handleInteraction)
-    }
-  }, [ready, resumePlayback])
 
   const initializeWidget = useCallback((iframe: HTMLIFrameElement | null) => {
     if (!iframe || !window.SC || widgetRef.current) return
@@ -119,7 +123,6 @@ export function MusicPlayer() {
     widget.bind(events.READY, () => {
       setReady(true)
       syncTrack()
-      resumePlayback()
     })
     widget.bind(events.PLAY, syncTrack)
     widget.bind(events.PAUSE, () => setPlaying(false))
@@ -138,12 +141,13 @@ export function MusicPlayer() {
     setTrackTitle('Carregando…')
     setPlaying(false)
     widget.load(albums[index].url, {
-      auto_play: true,
+      auto_play: false,
       hide_related: true,
       show_comments: false,
       show_user: false,
       show_reposts: false,
       show_teaser: false,
+      callback: syncTrack,
     })
   }
 
@@ -151,6 +155,15 @@ export function MusicPlayer() {
     const widget = widgetRef.current
     if (!widget || !ready) return
     widget.isPaused((paused) => (paused ? widget.play() : widget.pause()))
+  }
+
+  function toggleMute() {
+    const widget = widgetRef.current
+    if (!widget || !ready) return
+    const nextVolume = volume === 0 ? (lastVolumeRef.current || 80) : 0
+    if (volume > 0) lastVolumeRef.current = volume
+    setVolume(nextVolume)
+    widget.setVolume(nextVolume)
   }
 
   const album = albums[albumIndex]
@@ -167,7 +180,7 @@ export function MusicPlayer() {
         <iframe
           ref={initializeWidget}
           title="Fonte de áudio"
-          src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(albums[0].url)}&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false`}
+          src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(albums[0].url)}&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false`}
           allow="autoplay"
           className="music-player-source"
           tabIndex={-1}
@@ -195,26 +208,6 @@ export function MusicPlayer() {
         </button>
       </div>
 
-      <div className="music-player-volume" aria-label="Volume do player">
-        <span>Volume</span>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="1"
-          value={volume}
-          onChange={(event) => {
-            const nextVolume = Number(event.target.value) / 100
-            setVolume(Number(event.target.value))
-            widgetRef.current?.setVolume(nextVolume)
-          }}
-          disabled={!ready}
-          aria-label="Volume do player"
-          style={{ '--player-volume': `${volume}%` } as React.CSSProperties}
-        />
-        <span>{volume}%</span>
-      </div>
-
       <div className="music-player-timeline">
         <span>{formatTime(position)}</span>
         <input
@@ -231,20 +224,62 @@ export function MusicPlayer() {
         <span>{formatTime(duration)}</span>
       </div>
 
-      <div className="music-player-albums" aria-label="Escolher álbum">
-        {albums.map((item, index) => (
+      <div className="music-player-bottom">
+        <div className="music-player-albums" aria-label="Escolher álbum">
+          {albums.map((item, index) => (
+            <button
+              key={item.url}
+              type="button"
+              className={index === albumIndex ? 'is-active' : ''}
+              onClick={() => changeAlbum(index)}
+              aria-pressed={index === albumIndex}
+              title={item.title}
+            >
+              <span className="music-player-album-label">{item.label}</span>
+            </button>
+          ))}
+          <span className="sr-only">{album.title}</span>
+        </div>
+
+        <div className="music-player-volume" aria-label="Volume do player">
           <button
-            key={item.url}
             type="button"
-            className={index === albumIndex ? 'is-active' : ''}
-            onClick={() => changeAlbum(index)}
-            aria-pressed={index === albumIndex}
-            title={item.title}
+            className="music-player-mute"
+            onClick={toggleMute}
+            disabled={!ready}
+            aria-label={volume === 0 ? 'Ativar som' : 'Silenciar'}
+            title={volume === 0 ? 'Ativar som' : 'Silenciar'}
           >
-            {item.label}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <Icon
+                name={
+                  volume === 0
+                    ? 'volume-muted'
+                    : volume <= 50
+                      ? 'volume-low'
+                      : 'volume-high'
+                }
+              />
+            </svg>
           </button>
-        ))}
-        <span className="sr-only">{album.title}</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={volume}
+            onChange={(event) => {
+              const nextVolume = clampVolume(Number(event.target.value))
+              if (nextVolume > 0) lastVolumeRef.current = nextVolume
+              setVolume(nextVolume)
+              widgetRef.current?.setVolume(nextVolume)
+            }}
+            disabled={!ready}
+            aria-label="Volume do player"
+            style={{ '--player-volume': `${volume}%` } as React.CSSProperties}
+          />
+          <span>{volume}%</span>
+        </div>
       </div>
     </section>
   )

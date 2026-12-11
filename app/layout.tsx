@@ -6,6 +6,10 @@ import { baseUrl } from './sitemap'
 import { MainLayout } from './components/main-layout'
 import { themeScript } from './theme-script'
 
+const ogImageUrl = `${baseUrl}/og?title=${encodeURIComponent('Natália Granato')}`
+const ogImageAlt =
+  'Natália Granato — A arte da palavra escrita, falada e cantada'
+
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
@@ -20,6 +24,25 @@ export const metadata: Metadata = {
     siteName: 'Natália Granato',
     locale: 'pt_BR',
     type: 'website',
+    images: [
+      {
+        url: ogImageUrl,
+        width: 1200,
+        height: 630,
+        alt: ogImageAlt,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Natália Granato',
+    description: 'A arte da palavra escrita, falada e cantada por @nataliagranato',
+    images: [
+      {
+        url: ogImageUrl,
+        alt: ogImageAlt,
+      },
+    ],
   },
   robots: {
     index: true,

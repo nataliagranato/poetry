@@ -53,6 +53,18 @@ export function getBlogPosts() {
     return getMDXData(path.join(process.cwd(), 'app', 'poetry', 'posts'))
 }
 
+export function getSortedBlogPosts() {
+    return [...getBlogPosts()].sort((a, b) => {
+        const dateDiff =
+            new Date(b.metadata.publishedAt).getTime() -
+            new Date(a.metadata.publishedAt).getTime()
+        if (dateDiff !== 0) {
+            return dateDiff
+        }
+        return a.slug.localeCompare(b.slug)
+    })
+}
+
 export async function getBlogPost(params: Promise<{ slug: string }>) {
     let { slug } = await params
 

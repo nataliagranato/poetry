@@ -207,7 +207,7 @@ table {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1.25rem 1rem;
+  gap: 0.75rem 1rem;
 }
 
 .music-player-source {
@@ -270,8 +270,10 @@ table {
 
 .music-player-controls button {
   display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 44px;
+  min-height: 44px;
   place-items: center;
   border-radius: 999px;
   color: #525252;
@@ -328,30 +330,75 @@ table {
   color: #171717;
 }
 
-.music-player-volume {
+.music-player-bottom {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: -0.125rem;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-top: -0.25rem;
+}
+
+.music-player-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.music-player-mute {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  color: #525252;
+}
+
+.music-player-mute:hover:not(:disabled) {
+  background: #f5f5f5;
+  color: #171717;
+}
+
+.dark .music-player-mute {
+  color: #a3a3a3;
+}
+
+.dark .music-player-mute:hover:not(:disabled) {
+  background: #171717;
+  color: #fafafa;
+}
+
+.music-player-mute:disabled {
+  cursor: wait;
+  opacity: 0.35;
+}
+
+.music-player-mute svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
 }
 
 .music-player-volume span {
+  min-width: 2.125rem;
   color: #737373;
   font-family: var(--font-geist-mono);
   font-size: 0.625rem;
   line-height: 1;
-}
-
-.music-player-volume span:last-child {
-  min-width: 2.5rem;
   text-align: right;
 }
 
 .music-player-volume input {
-  width: 100%;
-  height: 1rem;
+  width: 5.5rem;
+  height: 2.75rem;
   cursor: pointer;
   appearance: none;
   background: transparent;
@@ -359,17 +406,25 @@ table {
 
 .music-player-volume input::-webkit-slider-runnable-track {
   height: 2px;
-  background: linear-gradient(to right, currentcolor var(--player-volume), #666666 var(--player-volume));
+  background: linear-gradient(to right, currentcolor var(--player-volume), #a3a3a3 var(--player-volume));
 }
 
 .music-player-volume input::-moz-range-track {
   height: 2px;
-  background: #666666;
+  background: #d4d4d4;
 }
 
 .music-player-volume input::-moz-range-progress {
   height: 2px;
   background: currentcolor;
+}
+
+.dark .music-player-volume input::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, currentcolor var(--player-volume), #404040 var(--player-volume));
+}
+
+.dark .music-player-volume input::-moz-range-track {
+  background: #404040;
 }
 
 .music-player-volume input::-webkit-slider-thumb {
@@ -409,7 +464,7 @@ table {
 
 .music-player-timeline input {
   width: 100%;
-  height: 1rem;
+  height: 2.75rem;
   cursor: pointer;
   appearance: none;
   background: transparent;
@@ -456,15 +511,18 @@ table {
 }
 
 .music-player-albums {
-  grid-column: 1 / -1;
   display: flex;
-  gap: 1.25rem;
-  margin-top: -0.5rem;
-  padding-left: 3.625rem;
+  gap: 0.25rem;
+  margin-left: -0.625rem;
 }
 
 .music-player-albums button {
-  border-bottom: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
   color: #737373;
   font-family: var(--font-geist-mono);
   font-size: 0.625rem;
@@ -472,10 +530,19 @@ table {
   text-transform: uppercase;
 }
 
+.music-player-album-label {
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+}
+
 .music-player-albums button:hover,
 .music-player-albums button.is-active {
-  border-color: currentcolor;
   color: #171717;
+}
+
+.music-player-albums button:hover .music-player-album-label,
+.music-player-albums button.is-active .music-player-album-label {
+  border-color: currentcolor;
 }
 
 .dark .music-player-albums button:hover,
@@ -485,7 +552,7 @@ table {
 
 @media (max-width: 520px) {
   .music-player {
-    gap: 1rem 0.5rem;
+    gap: 0.5rem 0.5rem;
   }
 
   .music-player-mark {
@@ -501,16 +568,7 @@ table {
     gap: 0;
   }
 
-  .music-player-controls button {
-    width: 1.875rem;
-  }
-
-  .music-player-controls .music-player-play {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
-  .music-player-albums {
-    padding-left: 3.125rem;
+  .music-player-volume input {
+    width: 4.5rem;
   }
 }
