@@ -1,7 +1,7 @@
 'use client'
 
 import Script from 'next/script'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 const albums = [
   {
@@ -49,6 +49,11 @@ function formatTime(milliseconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
+function clampVolume(value: number) {
+  if (!Number.isFinite(value)) return 80
+  return Math.max(0, Math.min(100, Math.round(value)))
+}
+
 function Icon({ name }: { name: 'play' | 'pause' | 'previous' | 'next' }) {
   if (name === 'play') {
     return <path d="m9 7 8 5-8 5V7Z" fill="currentColor" stroke="none" />
@@ -82,33 +87,9 @@ export function MusicPlayer() {
     })
     widget.getDuration(setDuration)
     widget.getPosition(setPosition)
-    widget.getVolume((value) => setVolume(Math.round(value * 100)))
+    widget.getVolume((value) => setVolume(clampVolume(value)))
     widget.isPaused((paused) => setPlaying(!paused))
   }, [])
-
-  const resumePlayback = useCallback(() => {
-    const widget = widgetRef.current
-    if (!widget || !ready) return
-    widget.isPaused((paused) => {
-      if (paused) widget.play()
-    })
-  }, [ready])
-
-  useEffect(() => {
-    if (!ready) return
-
-    const handleInteraction = () => {
-      resumePlayback()
-    }
-
-    window.addEventListener('pointerdown', handleInteraction, { once: true })
-    window.addEventListener('keydown', handleInteraction, { once: true })
-
-    return () => {
-      window.removeEventListener('pointerdown', handleInteraction)
-      window.removeEventListener('keydown', handleInteraction)
-    }
-  }, [ready, resumePlayback])
 
   const initializeWidget = useCallback((iframe: HTMLIFrameElement | null) => {
     if (!iframe || !window.SC || widgetRef.current) return
@@ -119,7 +100,6 @@ export function MusicPlayer() {
     widget.bind(events.READY, () => {
       setReady(true)
       syncTrack()
-      resumePlayback()
     })
     widget.bind(events.PLAY, syncTrack)
     widget.bind(events.PAUSE, () => setPlaying(false))
@@ -138,12 +118,13 @@ export function MusicPlayer() {
     setTrackTitle('Carregando…')
     setPlaying(false)
     widget.load(albums[index].url, {
-      auto_play: true,
+      auto_play: false,
       hide_related: true,
       show_comments: false,
       show_user: false,
       show_reposts: false,
       show_teaser: false,
+      callback: syncTrack,
     })
   }
 
@@ -167,7 +148,7 @@ export function MusicPlayer() {
         <iframe
           ref={initializeWidget}
           title="Fonte de áudio"
-          src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(albums[0].url)}&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false`}
+          src={`https://w.soundcloud.com/player/?url=${encodeURIComponent(albums[0].url)}&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false`}
           allow="autoplay"
           className="music-player-source"
           tabIndex={-1}
@@ -204,8 +185,8 @@ export function MusicPlayer() {
           step="1"
           value={volume}
           onChange={(event) => {
-            const nextVolume = Number(event.target.value) / 100
-            setVolume(Number(event.target.value))
+            const nextVolume = clampVolume(Number(event.target.value))
+            setVolume(nextVolume)
             widgetRef.current?.setVolume(nextVolume)
           }}
           disabled={!ready}
@@ -241,7 +222,7 @@ export function MusicPlayer() {
             aria-pressed={index === albumIndex}
             title={item.title}
           >
-            {item.label}
+            <span className="music-player-album-label">{item.label}</span>
           </button>
         ))}
         <span className="sr-only">{album.title}</span>
