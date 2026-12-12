@@ -53,6 +53,8 @@ export default function BooksPage() {
                 alt={`Capa de ${book.title}`}
                 width={80}
                 height={120}
+                loading="lazy"
+                decoding="async"
                 className="rounded object-cover flex-shrink-0"
               />
             )}
