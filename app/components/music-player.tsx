@@ -1,6 +1,5 @@
 'use client'
 
-import Script from 'next/script'
 import { useCallback, useRef, useState } from 'react'
 
 const albums = [
@@ -88,6 +87,7 @@ function Icon({ name }: { name: IconName }) {
 export function MusicPlayer() {
   const widgetRef = useRef<Widget | null>(null)
   const lastVolumeRef = useRef(80)
+  const pendingPlayRef = useRef(false)
   const [scriptReady, setScriptReady] = useState(false)
   const [ready, setReady] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -96,6 +96,22 @@ export function MusicPlayer() {
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(0)
   const [volume, setVolume] = useState(80)
+
+  // O widget do SoundCloud custa ~1,2 MB de JS e meio segundo de main thread.
+  // Só carrega quando alguém pede para tocar.
+  const loadWidget = useCallback(() => {
+    if (window.SC) {
+      setScriptReady(true)
+      return
+    }
+    if (document.getElementById('soundcloud-api')) return
+    const script = document.createElement('script')
+    script.id = 'soundcloud-api'
+    script.src = 'https://w.soundcloud.com/player/api.js'
+    script.async = true
+    script.onload = () => setScriptReady(true)
+    document.head.appendChild(script)
+  }, [])
 
   const syncTrack = useCallback(() => {
     const widget = widgetRef.current
@@ -123,6 +139,10 @@ export function MusicPlayer() {
     widget.bind(events.READY, () => {
       setReady(true)
       syncTrack()
+      if (pendingPlayRef.current) {
+        pendingPlayRef.current = false
+        widget.play()
+      }
     })
     widget.bind(events.PLAY, syncTrack)
     widget.bind(events.PAUSE, () => setPlaying(false))
@@ -152,8 +172,13 @@ export function MusicPlayer() {
   }
 
   function togglePlayback() {
+    if (!ready) {
+      pendingPlayRef.current = true
+      loadWidget()
+      return
+    }
     const widget = widgetRef.current
-    if (!widget || !ready) return
+    if (!widget) return
     widget.isPaused((paused) => (paused ? widget.play() : widget.pause()))
   }
 
@@ -171,11 +196,6 @@ export function MusicPlayer() {
 
   return (
     <section id="musica" className="music-player" aria-label="Player de música">
-      <Script
-        src="https://w.soundcloud.com/player/api.js"
-        strategy="afterInteractive"
-        onReady={() => setScriptReady(true)}
-      />
       {scriptReady && (
         <iframe
           ref={initializeWidget}
@@ -200,7 +220,7 @@ export function MusicPlayer() {
         <button type="button" onClick={() => widgetRef.current?.prev()} disabled={!ready} aria-label="Faixa anterior">
           <svg viewBox="0 0 24 24" aria-hidden="true"><Icon name="previous" /></svg>
         </button>
-        <button type="button" className="music-player-play" onClick={togglePlayback} disabled={!ready} aria-label={playing ? 'Pausar' : 'Reproduzir'}>
+        <button type="button" className="music-player-play" onClick={togglePlayback} aria-label={playing ? 'Pausar' : 'Reproduzir'}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><Icon name={playing ? 'pause' : 'play'} /></svg>
         </button>
         <button type="button" onClick={() => widgetRef.current?.next()} disabled={!ready} aria-label="Próxima faixa">
@@ -232,6 +252,7 @@ export function MusicPlayer() {
               type="button"
               className={index === albumIndex ? 'is-active' : ''}
               onClick={() => changeAlbum(index)}
+              disabled={!ready}
               aria-pressed={index === albumIndex}
               title={item.title}
             >

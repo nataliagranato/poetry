@@ -4,6 +4,7 @@ import { ThemeToggle } from './theme-toggle'
 type NavItem = {
   name: string
   external?: boolean
+  prefetch?: boolean
 }
 
 const navItems: Record<string, NavItem> = {
@@ -18,6 +19,8 @@ const navItems: Record<string, NavItem> = {
   },
   '/books': {
     name: 'livros',
+    // O prefetch dessa rota também baixa as capas do archive.org (~95 KB).
+    prefetch: false,
   },
 }
 
@@ -30,7 +33,7 @@ export function Navbar() {
           id="nav"
         >
           <div className="flex flex-row space-x-0">
-            {Object.entries(navItems).map(([path, { name, external }]) => {
+            {Object.entries(navItems).map(([path, { name, external, prefetch }]) => {
               const className =
                 'transition-all hover:text-neutral-800 [.dark_&]:hover:text-neutral-200 flex min-h-11 min-w-11 items-center justify-center relative py-2 px-2'
 
@@ -49,7 +52,7 @@ export function Navbar() {
               }
 
               return (
-                <Link key={path} href={path} className={className}>
+                <Link key={path} href={path} prefetch={prefetch} className={className}>
                   {name}
                 </Link>
               )
