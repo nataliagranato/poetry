@@ -76,6 +76,13 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-LK7X5L0B4C" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-LK7X5L0B4C');",
+          }}
+        />
       </head>
       <body className="antialiased max-w-xl mx-4 mt-8 lg:mx-auto">
         <MainLayout>{children}</MainLayout>
