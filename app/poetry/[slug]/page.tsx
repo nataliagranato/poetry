@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PoetryPageProps) {
     } = post.metadata
     let ogImage = image
         ? image
-        : `${baseUrl}/og?title=${encodeURIComponent(title)}`
+        : `${baseUrl}/og/${post.slug}`
 
     return {
         title,
@@ -90,7 +90,7 @@ export default async function Poetry({ params }: PoetryPageProps) {
                         description: post.metadata.summary,
                         image: post.metadata.image
                             ? `${baseUrl}${post.metadata.image}`
-                            : `/og?title=${encodeURIComponent(post.metadata.title)}`,
+                            : `${baseUrl}/og/${post.slug}`,
                         url: `${baseUrl}/poetry/${post.slug}`,
                         author: {
                             '@type': 'Person',

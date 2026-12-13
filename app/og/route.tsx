@@ -13,15 +13,22 @@ export function GET(request: Request) {
       >
         <div tw="flex flex-1 items-center">
           <h1
-            tw="m-0 max-w-[1080px] font-semibold leading-[0.96] tracking-tight"
-            style={{ fontSize }}
+            tw="m-0 max-w-[1080px] font-semibold"
+            style={{
+              fontSize,
+              lineHeight: 0.96,
+              letterSpacing: '-0.04em',
+            }}
           >
             {title}
           </h1>
         </div>
 
         <div tw="flex justify-center">
-          <span tw="text-[52px] font-normal tracking-tight text-neutral-300">
+          <span
+            tw="font-normal text-neutral-300"
+            style={{ fontSize: 52, letterSpacing: '-0.04em' }}
+          >
             Natália Granato
           </span>
         </div>
