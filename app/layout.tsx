@@ -4,6 +4,7 @@ import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { baseUrl } from './sitemap'
 import { MainLayout } from './components/main-layout'
+import { AnalyticsLoader } from './components/analytics-loader'
 import { themeScript } from './theme-script'
 
 const ogImageUrl = `${baseUrl}/og?title=${encodeURIComponent('Natália Granato')}`
@@ -76,7 +77,6 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-LK7X5L0B4C" />
         <script
           dangerouslySetInnerHTML={{
             __html:
@@ -86,6 +86,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased max-w-xl mx-4 mt-8 lg:mx-auto">
         <MainLayout>{children}</MainLayout>
+        <AnalyticsLoader />
       </body>
     </html>
   )
