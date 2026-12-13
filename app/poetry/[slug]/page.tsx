@@ -44,9 +44,11 @@ export async function generateMetadata({ params }: PoetryPageProps) {
             images: [
                 {
                     url: ogImage,
+                    secureUrl: ogImage,
                     width: 1200,
                     height: 630,
                     alt: title,
+                    type: 'image/png',
                 },
             ],
         },
