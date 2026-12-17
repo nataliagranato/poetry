@@ -1,8 +1,13 @@
+import type { Metadata } from 'next'
 import { BlogPosts } from 'app/components/posts'
 
-export const metadata = {
-    title: 'Poetry',
-    description: 'A arte da palavra escrita, falada e cantada.',
+export const metadata: Metadata = {
+    title: 'Poemas',
+    description:
+        'Explore os poemas de Natália Granato e encontre versos sobre amor, saudade, identidade e vida cotidiana.',
+    alternates: {
+        canonical: '/poetry',
+    },
 }
 
 export default function Page() {

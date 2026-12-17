@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Livros',
-  description: 'Recomendações de leitura.',
+  title: 'Livros recomendados',
+  description:
+    'Recomendações de clássicos de Jane Austen, Joseph Bédier e Emily Brontë, selecionados por Natália Granato.',
+  alternates: {
+    canonical: '/books',
+  },
 }
 
 interface Book {

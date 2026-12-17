@@ -35,6 +35,9 @@ export async function generateMetadata({ params }: PoetryPageProps) {
     return {
         title,
         description,
+        alternates: {
+            canonical: `${baseUrl}/poetry/${post.slug}`,
+        },
         openGraph: {
             title,
             description,
@@ -88,7 +91,6 @@ export default async function Poetry({ params }: PoetryPageProps) {
                         '@type': 'BlogPosting',
                         headline: post.metadata.title,
                         datePublished: post.metadata.publishedAt,
-                        dateModified: post.metadata.publishedAt,
                         description: post.metadata.summary,
                         image: post.metadata.image
                             ? `${baseUrl}${post.metadata.image}`

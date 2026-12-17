@@ -3,7 +3,14 @@ import { PoemReader } from '../components/poem-reader'
 
 export const metadata: Metadata = {
   title: 'Sem título, ainda…',
-  description: 'Há quem acorde com o sol, dócil e manso.',
+  description:
+    'Poema autoral de Rany sobre Natália Granato',
+  openGraph: {
+    title: 'Sem título, ainda…',
+    description:
+      'Poema autoral de Rany sobre Natália Granato',
+    url: '/about',
+  },
 }
 
 const poem = `Há quem acorde com o sol, dócil e manso,

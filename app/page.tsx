@@ -1,4 +1,17 @@
+import type { Metadata } from 'next'
 import { BlogPosts } from 'app/components/posts'
+
+export const metadata: Metadata = {
+  title: {
+    absolute: 'A arte da palavra escrita, falada e cantada.
+ | Natália Granato',
+  },
+  description:
+    'A arte da palavra escrita, falada e cantada.
+: {
+    canonical: '/',
+  },
+}
 
 export default function Page() {
   return (
