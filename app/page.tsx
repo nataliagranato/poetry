@@ -3,12 +3,11 @@ import { BlogPosts } from 'app/components/posts'
 
 export const metadata: Metadata = {
   title: {
-    absolute: 'A arte da palavra escrita, falada e cantada.
- | Natália Granato',
+    absolute: 'Poemas autorais | Natália Granato',
   },
   description:
-    'A arte da palavra escrita, falada e cantada.
-: {
+    'Leia poemas autorais de Natália Granato sobre amor, saudade, identidade e cotidiano.',
+  alternates: {
     canonical: '/',
   },
 }
