@@ -2,7 +2,9 @@ import { ImageResponse } from 'next/og'
 
 export function GET(request: Request) {
   let url = new URL(request.url)
-  let title = url.searchParams.get('title') || 'Natália Granato'
+  let title =
+    url.searchParams.get('title') ||
+    'A arte da palavra escrita, falada e cantada.'
   let fontSize = title.length > 42 ? 112 : title.length > 28 ? 128 : 144
 
   return new ImageResponse(

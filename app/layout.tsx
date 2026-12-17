@@ -7,7 +7,8 @@ import { MainLayout } from './components/main-layout'
 import { AnalyticsLoader } from './components/analytics-loader'
 import { themeScript } from './theme-script'
 
-const ogImageUrl = `${baseUrl}/og?title=${encodeURIComponent('Natália Granato')}`
+const ogImageTitle = 'A arte da palavra escrita, falada e cantada.'
+const ogImageUrl = `${baseUrl}/og?title=${encodeURIComponent(ogImageTitle)}`
 const ogImageAlt =
   'Natália Granato — A arte da palavra escrita, falada e cantada'
 
